@@ -1,0 +1,126 @@
+Welcome to the oracle-datagurd-lab-setup wiki!
+<img width="473" height="331" alt="Screenshot 2026-10-21 141338" src="https://github.com/user-attachments/assets/9f2d0142-7c36-41db-bbf1-244a5a4dfc7c" />
+1. Set the database name to prod
+
+2. After create the database create listener primary and standby database both side .
+
+For the primary database, follow the steps mentioned below 
+
+<img width="643" height="494" alt="image" src="https://github.com/user-attachments/assets/2158394c-e292-4897-9493-5ad4e49ed7b9" />
+<img width="461" height="433" alt="image" src="https://github.com/user-attachments/assets/663f23cf-d633-4f0c-8c50-192fbae2d513" />
+<img width="918" height="507" alt="image" src="https://github.com/user-attachments/assets/d0ca7915-7e18-4c96-bc85-616c9bf894c2" />
+
+<img width="448" height="197" alt="image" src="https://github.com/user-attachments/assets/926f224f-b6af-491c-9324-000bbfba4e0e" />
+
+primari side listener and services names
+<img width="534" height="259" alt="image" src="https://github.com/user-attachments/assets/4530959d-34bf-415b-b889-eab0e3e48a46" />
+
+
+Standby side database configuration
+
+step 1
+copy the password file from primary database
+<img width="782" height="101" alt="image" src="https://github.com/user-attachments/assets/bf73a11f-632a-42a3-9e73-c8a16f1b3c5f" />
+
+step 2 
+
+change the password file name orapwprod to orapwprods
+<img width="419" height="159" alt="image" src="https://github.com/user-attachments/assets/5f4cd5c6-c82d-4714-b40f-684b4cae74c7" />
+
+step 3
+Make directories for the colon database 
+<img width="572" height="139" alt="image" src="https://github.com/user-attachments/assets/8d08e8ca-ead7-42f8-8573-c402589d8b9e" />
+
+step 4 
+Enter the orateb database name prods
+<img width="486" height="383" alt="image" src="https://github.com/user-attachments/assets/fee30409-4472-4565-abec-f15ae14c1f48" />
+step 5
+make pfile in dbs location 
+vi initprods.ora 
+<img width="317" height="75" alt="image" src="https://github.com/user-attachments/assets/96ad851d-67a9-41ea-95b3-ebb37e4054a8" />
+step 6
+Set the oraenv and start up the database in nomount stage
+
+<img width="377" height="332" alt="image" src="https://github.com/user-attachments/assets/06f6ed39-426c-4407-9608-ca672ff733dc" />
+
+Step 7
+
+Create a listener and tnsfile in the standby database 
+
+<img width="458" height="395" alt="image" src="https://github.com/user-attachments/assets/18e45643-2adb-4d9e-a894-af59e9651455" />
+
+
+<img width="727" height="242" alt="image" src="https://github.com/user-attachments/assets/ccf25fa5-f90c-4ab5-8f24-df7ea4752fe4" />
+
+
+step 8 
+Start the listener on both sides of the database
+step 9
+Ping the TNS on both sides 
+from primary sile 
+<img width="798" height="233" alt="image" src="https://github.com/user-attachments/assets/18eea0e3-44ee-4aa4-b5d1-05bcfbc30e5c" />
+ or from the standby side 
+
+
+
+<img width="799" height="179" alt="image" src="https://github.com/user-attachments/assets/83b774da-984c-4c4f-bc0a-29f961a08156" />
+
+step 9
+
+Take a full backup of the primary database
+Before taking the backup, check that the database is in archivelog mode.
+
+<img width="521" height="278" alt="image" src="https://github.com/user-attachments/assets/4ac1a6ed-b96f-4f3f-bfc2-50b6c7cc32b2" />
+
+step 10 
+ Use the SQL command below in the primary database only.
+
+sql>  ALTER DATABASE FORCE LOGGING;
+sql>  ALTER SYSTEM SWITCH LOGFILE;
+sql>  ALTER SYSTEM SET STANDBY_FILE_MANAGEMENT=MANUAL scope=both;
+SQL> select a.GROUP#, a.THREAD#, a.BYTES/1024/1024, a.MEMBERS, a.SEQUENCE#, a.STATUS, b.TYPE, b.MEMBER from    v$log a, v$logfile b where a.GROUP# = b.GROUP#;
+sql>  ALTER SYSTEM SET STANDBY_FILE_MANAGEMENT=AUTO scope=both;
+SQL> show parameter db_name;
+SQL> show parameter db_unique_name;
+SQL> alter system set LOG_ARCHIVE_DEST_2='SERVICE=prods NOAFFIRM ASYNC VALID_FOR=(ONLINE_LOGFILES,PRIMARY_ROLE) DB_UNIQUE_NAME=prods';
+SQL> alter system set log_archive_dest_state_2=ENABLE;
+SQL> alter system set LOG_ARCHIVE_CONFIG='DG_CONFIG=(prod,prods)';
+SQL> alter system set LOG_ARCHIVE_MAX_PROCESSES=30;
+SQL> alter system set REMOTE_LOGIN_PASSWORDFILE=exclusive scope=spfile;
+SQL> alter system set fal_server=PRODS;
+SQL> alter system set FAL_CLIENT=PROD;"
+SQL> select name,open_mode,database_role,protection_mode from v$database;
+
+
+<img width="872" height="279" alt="image" src="https://github.com/user-attachments/assets/a24d688b-beeb-4caa-aa14-3c53fe6af77c" />
+
+<img width="701" height="358" alt="image" src="https://github.com/user-attachments/assets/9c3f377f-3663-44ad-b537-8c0b8e8a0f24" />
+
+
+
+ ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 4 ('/u01/app/oracle/oradata/PROD/standby_redo04.log') SIZE 200M;
+  
+
+ ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 5 ('/u01/app/oracle/oradata/PROD/standby_redo05.log') SIZE 200M;
+  
+
+ ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 6 ('/u01/app/oracle/oradata/PROD/standby_redo06.log') SIZE 200M;
+
+ ALTER DATABASE ADD STANDBY LOGFILE THREAD 1 GROUP 7 ('/u01/app/oracle/oradata/PROD/standby_redo07.log') SIZE 200M;
+
+<img width="459" height="320" alt="image" src="https://github.com/user-attachments/assets/4715bbe7-2fbe-4e83-962d-7ac89f4d220e" />
+
+<img width="522" height="368" alt="image" src="https://github.com/user-attachments/assets/2a889b24-32d5-4108-89ea-c098f46be0dc" />
+
+
+step 11
+
+Go to the standby database and run this command to clone the database using the RMAN utility.
+
+ rman target sys/oracle@prod auxiliary sys/oracle@prods
+<img width="791" height="386" alt="image" src="https://github.com/user-attachments/assets/992fc4c9-4f27-412e-bf0e-f6141047b096" />
+
+
+
+
+
