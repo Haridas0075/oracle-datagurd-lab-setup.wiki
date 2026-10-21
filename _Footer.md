@@ -1,8 +1,17 @@
-Once database cloning process done then check tahe database status using this command
+Once the database cloning process is done, check the database status using this command
 
-run the all command for standby database
+Run all the commands one by one for the standby database
+
+select name,open_mode,database_role,protection_mode from v$database;
+SQL> recover managed  standby database disconnect from session;
+SQL> recover managed  standby database cancel;
+SQL> alter database open;
+SQL> select name,open_mode,database_role,protection_mode from v$database;
+SQL> recover managed  standby database disconnect from session;
+SQL> select max(sequence#) from v$archived_log;
+SQL> SELECT * FROM V$ARCHIVE_GAP;
+SQL> select message from v$dataguard_status
  
-sql >select name,open_mode,database_role,protection_mode from v$database; 
 
 
 
